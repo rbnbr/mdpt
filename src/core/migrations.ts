@@ -15,7 +15,10 @@ import { UserError } from "./util.ts";
  */
 
 export const TOOL_ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
-export const TOOL_VERSION = String(JSON.parse(readFileSync(path.join(TOOL_ROOT, "package.json"), "utf8")).version);
+const PACKAGE = JSON.parse(readFileSync(path.join(TOOL_ROOT, "package.json"), "utf8")) as { name: string; version: string };
+export const TOOL_VERSION = String(PACKAGE.version);
+/** The npm package (scoped: npm refuses the bare name mdpt as too similar to others); the command is mdpt. */
+export const TOOL_PACKAGE = String(PACKAGE.name);
 
 /** Set only in the bundle of the npm package (scripts/build-cli.ts): the commit it was built from, "" when unknown. */
 declare const MDPT_BUILD: string | undefined;
@@ -23,7 +26,7 @@ declare const MDPT_BUILD: string | undefined;
 export const TOOL_BUILD = typeof MDPT_BUILD === "string" ? MDPT_BUILD : undefined;
 
 /** How to update this mdpt: npm for an installed package, Git for a checkout. */
-export const UPDATE_HINT = TOOL_BUILD === undefined ? `git -C ${TOOL_ROOT} pull, npm ci, npm run build` : "npm update -g mdpt";
+export const UPDATE_HINT = TOOL_BUILD === undefined ? `git -C ${TOOL_ROOT} pull, npm ci, npm run build` : `npm update -g ${TOOL_PACKAGE}`;
 
 export const UNION_ATTRIBUTE = "work/observations/*.jsonl merge=union";
 /** The merge driver for generated views, named after the format rather than the tool. */

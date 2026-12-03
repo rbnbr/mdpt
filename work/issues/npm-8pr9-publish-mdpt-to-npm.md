@@ -10,12 +10,12 @@ related: []
 tags: []
 refs: [package.json, src/core/agents.ts, README.md, vite.config.ts]
 created: 2026-12-03T11:39:37Z
-updated: 2026-12-03T11:39:37Z
+updated: 2026-12-03T19:03:20Z
 ---
 
 <!-- work:section goal -->
 ## Goal
-Users install mdpt with `npm install -g mdpt` and update it with `npm update -g mdpt`, instead of cloning the repository, running npm ci and linking bin/mdpt.
+Users install mdpt with `npm install -g @rbnbr/mdpt` and update it with `npm update -g @rbnbr/mdpt`, instead of cloning the repository, running npm ci and linking bin/mdpt.
 
 <!-- work:section investigation -->
 ## Investigation
@@ -40,5 +40,9 @@ Bundle the CLI into dist/cli/mdpt.js with esbuild (already installed through vit
 ## Acceptance
 - [ ] npm pack contains only the build, guides, package.json, README, LICENSE, NOTICE and THIRD_PARTY_NOTICES
 - [ ] A test installs the packed tarball into a scratch project and runs mdpt version, init, focus and serve
-- [ ] README and the AGENTS.md install line name npm install -g mdpt; cloning stays documented for contributors
-- [ ] 0.1.1 published to npm by the maintainer
+- [ ] README and the AGENTS.md install line name npm install -g @rbnbr/mdpt; cloning stays documented for contributors
+- [ ] 0.1.2 published to npm by the maintainer
+
+<!-- work:section log -->
+## Log
+- 2026-12-03 20:03 2026-12-03 npm publish of 0.1.1 failed with E403: the registry refuses the unscoped name mdpt as too similar to md5, mitt, must, mqtt, nopt, mcp1 and dot. Owner decided: publish as @rbnbr/mdpt (command stays mdpt, publishConfig access public) and release it as 0.1.2, since the tag v0.1.1 is already public on GitHub.

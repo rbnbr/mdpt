@@ -48,8 +48,9 @@ installed package (`scripts/build-cli.ts`; Node does not strip types under `node
 command: its subcommands, usage, typed flags, write behaviour and help line. `main.ts` parses
 and dispatches from it, refuses a flag the command does not take and checks numbers and
 choices; the handler in `src/cli/handlers.ts` calls `src/core`, and `mdpt help` prints the
-reference generated from the table. Node 24 runs the TypeScript sources
-directly, so the CLI has no build step; only the viewer page is built (`npm run build`).
+reference generated from the table. In a checkout Node 24 runs the TypeScript sources
+directly; the npm package `@rbnbr/mdpt` runs a bundle of them (`scripts/build-cli.ts`), because
+Node does not strip types under `node_modules`. `npm run build` writes the bundle and the viewer page.
 
 ### Source map
 

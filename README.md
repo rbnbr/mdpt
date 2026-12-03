@@ -39,10 +39,11 @@ you want them.
 Requires Node.js 24 or newer. Git is optional but recommended: without it mdpt works on a
 plain folder, but there are no merge rules, commit links or `mdpt commit`.
 
-**From npm:** the package has no dependencies and ships the CLI and the viewer page prebuilt.
+**From npm:** the package `@rbnbr/mdpt` installs the command `mdpt`. It has no dependencies
+and ships the CLI and the viewer page prebuilt.
 
 ```bash
-npm install -g mdpt
+npm install -g @rbnbr/mdpt
 ```
 
 **From source:** a checkout runs its TypeScript sources directly, so changes take effect
@@ -66,7 +67,7 @@ from source with `npm link` or a PATH entry instead of the symlink. The test sui
 2.28 or newer and creates symlinks, which Windows allows only in Developer Mode or with extra
 privileges. macOS is untested.
 
-**Updating:** `npm update -g mdpt`, or from source `git pull`, `npm ci` and `npm run build` in
+**Updating:** `npm update -g @rbnbr/mdpt`, or from source `git pull`, `npm ci` and `npm run build` in
 the mdpt folder. Then run `mdpt init` in each project to refresh the files mdpt manages there.
 
 ## Quickstart
@@ -177,8 +178,8 @@ compaction and resume:
 
 Remove mdpt itself:
 
-- **Installed from npm:** `npm uninstall -g mdpt`.
-- **Installed from source:** remove the symlink (`rm ~/.local/bin/mdpt`, or `npm unlink -g mdpt`
+- **Installed from npm:** `npm uninstall -g @rbnbr/mdpt`.
+- **Installed from source:** remove the symlink (`rm ~/.local/bin/mdpt`, or `npm unlink -g @rbnbr/mdpt`
   after `npm link`, or the PATH entry) and delete the mdpt folder.
 
 In a project, remove what `mdpt init` wrote:

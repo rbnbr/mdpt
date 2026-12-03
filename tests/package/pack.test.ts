@@ -40,7 +40,7 @@ beforeAll(() => {
   execFileSync("git", ["init", "-q"], { cwd: app });
   execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "app"], { cwd: app });
   npm(["install", "--offline", "--no-audit", "--no-fund", path.join(base, packed[0].filename)], { cwd: app, env, stdio: "ignore" });
-  mdpt = WINDOWS ? path.join(app, "node_modules", "mdpt", "bin", "mdpt") : path.join(app, "node_modules", ".bin", "mdpt");
+  mdpt = WINDOWS ? path.join(app, "node_modules", "@rbnbr", "mdpt", "bin", "mdpt") : path.join(app, "node_modules", ".bin", "mdpt");
 }, 300000);
 
 afterAll(() => {
@@ -60,7 +60,7 @@ describe("the npm package", () => {
     execFileSync("git", ["init", "-q"], { cwd: project });
     expect(run(path.join(base, "app"), "version")).toMatch(/^mdpt \d+\.\d+\.\d+ \(package [0-9a-f]{7,}(-dirty)?\)/);
     run(project, "init", "--name", "Demo", "--agents", "--skills");
-    expect(fs.readFileSync(path.join(project, "AGENTS.md"), "utf8")).toContain("npm install -g mdpt");
+    expect(fs.readFileSync(path.join(project, "AGENTS.md"), "utf8")).toContain("npm install -g @rbnbr/mdpt");
     run(project, "new", "task", "Try the package", "--goal", "It runs.", "--investigation", "None.", "--accept", "Runs");
     expect(run(project, "focus")).toContain("Demo");
     expect(run(project, "guide", "main")).toContain("mdpt focus");

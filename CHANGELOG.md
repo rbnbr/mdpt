@@ -1,6 +1,15 @@
 # Changelog
 
+## 0.1.2 (2026-12-03)
+
+- **npm package:** published as `@rbnbr/mdpt`, because npm refuses the name `mdpt` as too
+  similar to existing packages. `npm install -g @rbnbr/mdpt` installs the command `mdpt`;
+  the install hint in AGENTS.md and the update hint name the scoped package.
+
 ## 0.1.1 (2026-12-03)
+
+Tagged on GitHub but not published to npm, which refused the package name; 0.1.2 is the
+same release under the scoped name.
 
 - **npm package:** `npm install -g mdpt` installs the CLI and the viewer prebuilt, with no
   dependencies; `npm update -g mdpt` updates it. A checkout still runs the TypeScript sources.

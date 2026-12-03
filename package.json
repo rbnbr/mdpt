@@ -1,6 +1,6 @@
 {
-  "name": "mdpt",
-  "version": "0.1.1",
+  "name": "@rbnbr/mdpt",
+  "version": "0.1.2",
   "description": "A git-friendly Markdown project tracker: goals, issues, decisions, knowledge and KPIs as plain files in your repository, with a CLI, guides for coding agents and a read-only viewer.",
   "license": "Apache-2.0",
   "author": "Ruben Bauer",
@@ -13,6 +13,9 @@
   "type": "module",
   "engines": {
     "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "bin": {
     "mdpt": "bin/mdpt"

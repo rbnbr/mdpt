@@ -1,4 +1,4 @@
-// Installs this checkout as the global mdpt package, the way `npm install -g mdpt` would: build, pack,
+// Installs this checkout as the global mdpt package, the way `npm install -g @rbnbr/mdpt` would: build, pack,
 // install. Your projects then run this build, not the sources, until you run it again.
 //
 //   npm run install:local
@@ -17,7 +17,7 @@ const npm = (...args: string[]) =>
 const scratch = mkdtempSync(path.join(os.tmpdir(), "mdpt-install-"));
 try {
   npm("pack", "--pack-destination", scratch); // prepack builds the CLI and the viewer
-  npm("install", "--global", "--no-audit", "--no-fund", path.join(scratch, `${name}-${version}.tgz`));
+  npm("install", "--global", "--no-audit", "--no-fund", path.join(scratch, `${name.replace(/^@/, "").replace("/", "-")}-${version}.tgz`));
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

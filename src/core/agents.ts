@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isProject } from "./config.ts";
 import { writeAtomic } from "./fsutil.ts";
-import { TOOL_ROOT } from "./migrations.ts";
+import { TOOL_PACKAGE, TOOL_ROOT } from "./migrations.ts";
 import { help } from "./help.ts";
 import { Project } from "./project.ts";
 import { rulesInForce } from "./registry.ts";
@@ -47,7 +47,7 @@ function repositoryUrl(): string | undefined {
 
 function installLine(): string {
   const url = repositoryUrl();
-  return `If \`mdpt\` is not on the PATH, install it once per machine with \`npm install -g mdpt\` (Node 24 or newer${url ? `; source: ${url}` : ""}).`;
+  return `If \`mdpt\` is not on the PATH, install it once per machine with \`npm install -g ${TOOL_PACKAGE}\` (Node 24 or newer${url ? `; source: ${url}` : ""}).`;
 }
 
 export function agentsSection(root: string): string {
