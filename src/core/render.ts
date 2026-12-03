@@ -19,7 +19,7 @@ import { triage } from "./triage.ts";
 import { staleGenerated } from "./links.ts";
 import { groupMetrics, TERMINAL, type Finding, type Item, type Metric, type Observation } from "./types.ts";
 import { onOrAfter, stamp, timeOf } from "./time.ts";
-import { ago, now, shortTime, truncate, UserError } from "./util.ts";
+import { ago, lf, now, shortTime, truncate, UserError } from "./util.ts";
 
 function itemLine(project: Project, item: Item, options: { width?: number; showParent?: boolean } = {}): string {
   const parts = [`${item.id} ${icon(item.status, item.kind)} ${item.kind}`];
@@ -478,7 +478,7 @@ export function guideTopics(): string[] {
 export function renderGuide(topic = "index", schema: Schema = BUILTIN_SCHEMA): string {
   const file = new URL(`${topic}.md`, GUIDES);
   if (!/^[a-z-]+$/.test(topic) || !existsSync(file)) throw new UserError(`No guide "${topic}". Topics: ${guideTopics().join(", ")}.`);
-  return readFileSync(file, "utf8")
+  return lf(readFileSync(file, "utf8"))
     .replace(/^<!-- work:generate ([a-z-]+) -->$/gm, (_line, name: string) => {
       const generate = GENERATED[name];
       if (!generate) throw new Error(`guides/${topic}.md: unknown placeholder work:generate ${name}`);

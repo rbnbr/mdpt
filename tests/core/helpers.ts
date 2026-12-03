@@ -11,8 +11,11 @@ import { init } from "../../src/core/setup.ts";
 
 const created: string[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   for (const dir of created.splice(0)) rmSync(dir, { recursive: true, force: true });
+  // Most tests run synchronously, so a file would never return to the event loop, and the worker would
+  // read Vitest's replies only after the whole file: on slow hosts (Windows) that exceeds its 60 s RPC timeout.
+  await new Promise((resolve) => setImmediate(resolve));
 });
 
 export function tempDir(prefix = "mdpt-test-"): string {

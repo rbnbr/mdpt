@@ -43,7 +43,8 @@ flowchart LR
   viewer --> items & kpi & sessions
 ```
 
-`bin/mdpt` starts `src/cli/main.ts`. One table, `src/cli/commands.ts#COMMANDS`, defines every
+`bin/mdpt` starts `src/cli/main.ts` in a checkout and the bundle `dist/cli/mdpt.js` in an
+installed package (`scripts/build-cli.ts`; Node does not strip types under `node_modules`). One table, `src/cli/commands.ts#COMMANDS`, defines every
 command: its subcommands, usage, typed flags, write behaviour and help line. `main.ts` parses
 and dispatches from it, refuses a flag the command does not take and checks numbers and
 choices; the handler in `src/cli/handlers.ts` calls `src/core`, and `mdpt help` prints the
@@ -54,7 +55,7 @@ directly, so the CLI has no build step; only the viewer page is built (`npm run 
 
 | Path                                             | Responsibility                                                                                                                                                      |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bin/mdpt`                                       | Entry point; enables Node's compile cache                                                                                                                           |
+| `bin/mdpt`                                       | Entry point: the sources in a checkout, the bundle when installed; enables Node's compile cache                                                                     |
 | `src/cli/commands.ts`                            | The command table: each command's subcommands, usage, typed flags, write behaviour, help line and group                                                             |
 | `src/cli/main.ts`, `flags.ts`, `handlers.ts`     | Parsing and dispatch from the table: flag checks (any other flag is refused, naming the valid ones; numbers and choices are checked), and a handler per table entry |
 | `src/core/schema.ts`, `sections.ts`              | Kinds, lifecycles and section rules with a project's `templates:`; the catalogue of sections with their descriptions and flags                                      |

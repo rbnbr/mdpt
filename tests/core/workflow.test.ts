@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import * as actions from "../../src/core/actions.ts";
 import { getSection } from "../../src/core/body.ts";
@@ -248,7 +249,7 @@ describe("concurrency", () => {
       [
         "--input-type=module",
         "-e",
-        `import { writeFileSync } from "node:fs";\nimport { withLock } from ${JSON.stringify(FSUTIL)};\nwithLock(${JSON.stringify(lockDir)}, () => { ${inside} });`,
+        `import { writeFileSync } from "node:fs";\nimport { withLock } from ${JSON.stringify(pathToFileURL(FSUTIL).href)};\nwithLock(${JSON.stringify(lockDir)}, () => { ${inside} });`,
       ],
       { stdio: "inherit" },
     );

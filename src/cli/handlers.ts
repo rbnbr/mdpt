@@ -10,7 +10,7 @@ import { milestoneReport, type MilestoneEntry } from "../core/graph.ts";
 import { help } from "../core/help.ts";
 import { isLive } from "../core/items.ts";
 import { appendObservation, defineMetric, loadMetrics, pick } from "../core/metrics.ts";
-import { migrate, TOOL_ROOT, TOOL_VERSION } from "../core/migrations.ts";
+import { migrate, TOOL_BUILD, TOOL_ROOT, TOOL_VERSION } from "../core/migrations.ts";
 import type { Project } from "../core/project.ts";
 import { locate, openCommons } from "../core/registry.ts";
 import * as render from "../core/render.ts";
@@ -23,7 +23,7 @@ import { snapshot } from "../core/snapshot.ts";
 import { scriptInventory } from "../core/tools.ts";
 import { triage } from "../core/triage.ts";
 import type { Item, ItemType, Metric } from "../core/types.ts";
-import { ago, list, parseDuration, shortTime, truncate, UserError } from "../core/util.ts";
+import { ago, lf, list, parseDuration, shortTime, truncate, UserError } from "../core/util.ts";
 import type { BodyValues, CommandKey, ItemValues, SpecByKey, Values } from "./commands.ts";
 
 /** What a command that runs without a project gets. */
@@ -91,12 +91,12 @@ function originalText(project: Project, item: Item): string {
 
 function bodyOption(values: BodyValues): string | undefined {
   const file = values["body-file"];
-  if (file === "-") return readFileSync(0, "utf8");
+  if (file === "-") return lf(readFileSync(0, "utf8"));
   if (file) {
     if (!existsSync(file)) throw new UserError(`No such file ${file} (use --body-file - to read standard input).`);
-    return readFileSync(file, "utf8");
+    return lf(readFileSync(file, "utf8"));
   }
-  return values.body;
+  return values.body === undefined ? undefined : lf(values.body);
 }
 
 function parseRef(value: string): actions.NewRef {
@@ -563,7 +563,11 @@ export const HANDLERS: { [K in CommandKey]: Handler<SpecByKey[K]> } = {
     print(log.length ? log.join("\n") : `${project.config.name} is up to date (format ${FORMAT}).`);
     if (log.length && !values["dry-run"]) print("Review the changes (git status) and commit them.");
   },
-  version: () => print(`mdpt ${TOOL_VERSION} (${shortHead(TOOL_ROOT) ?? "no git"}) · writes work/ format ${FORMAT} · ${TOOL_ROOT}`),
+  // A package names the commit it was built from; asking Git there would report the enclosing project's.
+  version: () =>
+    print(
+      `mdpt ${TOOL_VERSION} (${TOOL_BUILD === undefined ? (shortHead(TOOL_ROOT) ?? "no git") : `package${TOOL_BUILD && ` ${TOOL_BUILD}`}`}) · writes work/ format ${FORMAT} · ${TOOL_ROOT}`,
+    ),
   help: ({ known }) => print(help(known)),
   guide: ({ known, args }) => print(render.renderGuide(args[0], known)),
   template: ({ project, schema, values, args }) => {

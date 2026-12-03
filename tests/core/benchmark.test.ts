@@ -1,25 +1,29 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { marker } from "../../src/core/body.ts";
 import { Project } from "../../src/core/project.ts";
 import { CLI, commit, tempProject } from "./helpers.ts";
 
-/** Seconds a CLI command takes in the project, with its output. */
-function timed(project: Project, args: string[]): { seconds: number; out: string } {
+const run = promisify(execFile);
+
+/** Seconds a CLI command takes in the project, with its output. Asynchronous, so the test worker stays responsive. */
+async function timed(project: Project, args: string[]): Promise<{ seconds: number; out: string }> {
   const start = performance.now();
-  const out = execFileSync("node", [CLI, ...args], { cwd: project.root, encoding: "utf8" });
-  return { seconds: (performance.now() - start) / 1000, out };
+  const { stdout } = await run("node", [CLI, ...args], { cwd: project.root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  return { seconds: (performance.now() - start) / 1000, out: stdout };
 }
 
 /**
  * How much slower than an idle machine this host runs now: the run-queue length per core, at least 1.
  * The bounds below hold on an idle machine and stretch with the load, so a busy shared host does not
- * fail them while a real slowdown of the tool still does.
+ * fail them while a real slowdown of the tool still does. Windows has no load average (it reports 0),
+ * so there the bounds allow the threefold slowdown measured on a busy Windows 11 host.
  */
-const LOAD = Math.max(1, os.loadavg()[0]! / os.availableParallelism());
+const LOAD = os.platform() === "win32" ? 3 : Math.max(1, os.loadavg()[0]! / os.availableParallelism());
 
 const section = (key: string, heading: string, text: string, generated = false) => `${marker(key, generated)}\n## ${heading}\n${text}\n`;
 
@@ -72,11 +76,11 @@ function generate(project: Project, count: number): string[] {
 }
 
 describe("performance with 2,000 items", () => {
-  it("lists, focuses and logs within generous bounds on a shared host", () => {
+  it("lists, focuses and logs within generous bounds on a shared host", async () => {
     const project = tempProject();
     const ids = generate(project, 2000);
     // The generated sections and views are written once, as after a merge.
-    const views = timed(project, ["views"]);
+    const views = await timed(project, ["views"]);
     expect(views.out).toMatch(/^Rewrote /);
     commit(project.root, "benchmark items");
     const reloaded = new Project(project.root);
@@ -84,12 +88,12 @@ describe("performance with 2,000 items", () => {
     expect(reloaded.loadProblems()).toEqual([]);
     expect(reloaded.resolve(ids[1999]!).id).toBe("bench-5939");
 
-    const list = timed(project, ["list"]);
-    const focus = timed(project, ["focus"]);
-    const show = timed(project, ["show", ids[500]!]);
-    const search = timed(project, ["search", "columns", "headers"]);
-    const log = timed(project, ["log", ids[700]!, "Measured again."]);
-    const unchanged = timed(project, ["views"]);
+    const list = await timed(project, ["list"]);
+    const focus = await timed(project, ["focus"]);
+    const show = await timed(project, ["show", ids[500]!]);
+    const search = await timed(project, ["search", "columns", "headers"]);
+    const log = await timed(project, ["log", ids[700]!, "Measured again."]);
+    const unchanged = await timed(project, ["views"]);
     const times = {
       views: views.seconds,
       list: list.seconds,

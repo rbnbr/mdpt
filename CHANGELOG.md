@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 (2026-12-03)
+
+- **npm package:** `npm install -g mdpt` installs the CLI and the viewer prebuilt, with no
+  dependencies; `npm update -g mdpt` updates it. A checkout still runs the TypeScript sources.
+- **AGENTS.md:** the install hint in the mdpt section names `npm install -g mdpt`.
+- **Version:** an installed package's `mdpt version` names the commit it was built from, and a
+  project in a newer format asks for `npm update -g mdpt` instead of a `git pull`.
+- **Develop:** `npm run install:local` installs a checkout as the global package.
+- **Windows:** a checkout with CRLF line ends (Git's `core.autocrlf`) no longer reports
+  views, skills or `.gitattributes` as outdated, and `mdpt init` no longer repeats the
+  merge rules in `.gitattributes`. Paths print with `/` on every platform, guides keep
+  their generated tables, and Git before 2.31 no longer makes every checkout look like a
+  linked worktree. The test suite passes on Windows 11.
+
 ## 0.1.0 (2026-12-03)
 
 The first public release.

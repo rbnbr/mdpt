@@ -36,9 +36,17 @@ you want them.
 
 ## Install
 
-Requires Node.js 24 or newer: Node 24 runs mdpt's TypeScript sources directly, so the CLI
-needs no build step. Git is optional but recommended: without it mdpt works on a plain
-folder, but there are no merge rules, commit links or `mdpt commit`.
+Requires Node.js 24 or newer. Git is optional but recommended: without it mdpt works on a
+plain folder, but there are no merge rules, commit links or `mdpt commit`.
+
+**From npm:** the package has no dependencies and ships the CLI and the viewer page prebuilt.
+
+```bash
+npm install -g mdpt
+```
+
+**From source:** a checkout runs its TypeScript sources directly, so changes take effect
+without a build; only the viewer page is built.
 
 ```bash
 git clone https://github.com/rbnbr/mdpt.git
@@ -52,14 +60,14 @@ ln -s "$PWD/bin/mdpt" ~/.local/bin/mdpt   # or link it into any other directory 
 without it. Instead of the symlink, `npm link` in this folder puts `mdpt` on npm's global
 PATH, or you add this folder's `bin/` to your PATH.
 
-**Platforms:** mdpt is developed and tested on Linux. It has no platform-specific code. On
-Windows 11 its everyday commands (`help`, `focus`) have been run, but the test suite has not;
-macOS is untested. On Windows, use `npm link` or a PATH entry
-instead of the symlink; the test suite also creates symlinks, which Windows allows only with
-extra privileges.
+**Platforms:** mdpt is developed on Linux. On Windows 11 the test suite passes too, and mdpt
+works in checkouts with CRLF line ends (`core.autocrlf`). On Windows, install from npm, or
+from source with `npm link` or a PATH entry instead of the symlink. The test suite needs Git
+2.28 or newer and creates symlinks, which Windows allows only in Developer Mode or with extra
+privileges. macOS is untested.
 
-**Updating:** run `git pull`, `npm ci` and `npm run build` in the mdpt folder, then
-`mdpt init` in each project to refresh the files mdpt manages there.
+**Updating:** `npm update -g mdpt`, or from source `git pull`, `npm ci` and `npm run build` in
+the mdpt folder. Then run `mdpt init` in each project to refresh the files mdpt manages there.
 
 ## Quickstart
 
@@ -167,8 +175,13 @@ compaction and resume:
 
 ## Uninstall
 
-Remove the symlink (`rm ~/.local/bin/mdpt`, or `npm unlink -g mdpt` after `npm link`) and the
-mdpt folder. In a project, remove what `mdpt init` wrote:
+Remove mdpt itself:
+
+- **Installed from npm:** `npm uninstall -g mdpt`.
+- **Installed from source:** remove the symlink (`rm ~/.local/bin/mdpt`, or `npm unlink -g mdpt`
+  after `npm link`, or the PATH entry) and delete the mdpt folder.
+
+In a project, remove what `mdpt init` wrote:
 
 - `work/` (your items: keep a copy if you want them) and `.mdpt/`;
 - the section between `<!-- work:begin` and `<!-- work:end -->` in `AGENTS.md` (or the whole
@@ -198,7 +211,19 @@ npx playwright install chromium   # once, for the browser tests
 npm run typecheck
 npm test                          # core and CLI
 npm run test:browser              # builds the viewer, then tests it in Chromium
+npm run test:package              # packs the npm package, installs it and runs it
 ```
+
+`npm run build` writes the viewer page to `dist/web/` and the bundled CLI to
+`dist/cli/mdpt.js` (`scripts/build-cli.ts`), which an installed package runs because Node does
+not strip types under `node_modules`. A release is published from a clean checkout of its
+tagged commit: `npm pack --dry-run` lists the files, and `npm publish` refuses unless `HEAD`
+carries the tag `v` plus the package version (`scripts/check-publish.ts`).
+
+`npm run install:local` installs your checkout as the global `mdpt` package, built and packed
+as a release would be, so your own projects try a change before it is published. `mdpt version`
+then names the commit it was built from (`-dirty` with uncommitted changes); remove a symlink
+to `bin/mdpt` that comes first on your PATH.
 
 This repository tracks its own work with mdpt in `work/`; [AGENTS.md](AGENTS.md) is the
 working agreement for contributors and their agents.

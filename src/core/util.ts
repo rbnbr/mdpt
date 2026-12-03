@@ -134,6 +134,16 @@ export function unique<T>(values: Iterable<T>): T[] {
 
 export class UserError extends Error {}
 
+/** A relative path with forward slashes: the form mdpt stores, prints and links on every platform. */
+export function slashed(file: string): string {
+  return path.sep === "/" ? file : file.split(path.sep).join("/");
+}
+
+/** Text with LF line ends. A Windows checkout (core.autocrlf) holds CRLF; mdpt writes and compares LF. */
+export function lf(text: string): string {
+  return text.replace(/\r\n/g, "\n");
+}
+
 /** `text` as a whole number of at least `min`; anything else is refused, naming `what` (a flag or field). */
 export function wholeNumber(text: string, what: string, min = 0): number {
   const value = /^[+-]?\d+$/.test(text.trim()) ? Number(text) : NaN;

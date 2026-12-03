@@ -3,17 +3,20 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { agentsStatus } from "../../src/core/agents.ts";
+import { check } from "../../src/core/check.ts";
+import { ATTRIBUTES } from "../../src/core/migrations.ts";
 import { openCommons } from "../../src/core/registry.ts";
 import { Project } from "../../src/core/project.ts";
 import { init } from "../../src/core/setup.ts";
-import { CLI, gitInit, tempDir } from "./helpers.ts";
+import { writeViews } from "../../src/core/views.ts";
+import { CLI, gitInit, make, tempDir } from "./helpers.ts";
 
 /** Every file under `dir` outside .git, work/ and .mdpt/, as paths relative to it. */
 function outside(dir: string): string[] {
   const out: string[] = [];
   const walk = (sub: string) => {
     for (const name of readdirSync(path.join(dir, sub))) {
-      const relative = path.join(sub, name);
+      const relative = path.posix.join(sub, name);
       if ([".git", "work", ".mdpt"].includes(relative)) continue;
       if (statSync(path.join(dir, relative)).isDirectory()) walk(relative);
       else out.push(relative);
@@ -192,11 +195,37 @@ describe("mdpt init", () => {
     const home = tempDir("mdpt-home-");
     let stderr = "";
     try {
-      execFileSync("node", [CLI, "init"], { cwd: home, encoding: "utf8", stdio: "pipe", env: { ...process.env, HOME: home } });
+      execFileSync("node", [CLI, "init"], { cwd: home, encoding: "utf8", stdio: "pipe", env: { ...process.env, HOME: home, USERPROFILE: home } });
     } catch (error) {
       stderr = String((error as { stderr?: string }).stderr);
     }
     expect(stderr).toMatch(/home directory/);
     expect(existsSync(path.join(home, "work"))).toBe(false);
+  });
+});
+
+describe("a Windows checkout (core.autocrlf: CRLF line ends)", () => {
+  it("reads CRLF files as their LF text: no false findings, no rewritten views, no repeated merge rules", () => {
+    const dir = repo();
+    init(dir, { name: "P", key: "p", agents: true, skills: true });
+    make(new Project(dir), "task", "Export the rows");
+    const crlf = (sub: string) => {
+      for (const name of readdirSync(path.join(dir, sub))) {
+        const relative = path.join(sub, name);
+        if (relative === ".git" || relative === ".mdpt") continue;
+        const file = path.join(dir, relative);
+        if (statSync(file).isDirectory()) crlf(relative);
+        else writeFileSync(file, readFileSync(file, "utf8").replace(/\n/g, "\r\n"));
+      }
+    };
+    crlf("");
+    const project = new Project(dir);
+    expect(read(dir, "work/README.md")).toContain("\r\n");
+    expect(check(project, { quick: true }).filter((f) => ["views", "skills", "gitattributes", "agents-rules", "generated"].includes(f.code))).toEqual([]);
+    expect(writeViews(project)).toEqual([]);
+    expect(project.items()[0]!.body).not.toContain("\r");
+    init(dir, {});
+    const lines = read(dir, ".gitattributes").split(/\r?\n/);
+    for (const line of ATTRIBUTES) expect(lines.filter((l) => l === line)).toHaveLength(1);
   });
 });

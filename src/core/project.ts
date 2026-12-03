@@ -10,7 +10,7 @@ import { stateDir, statePath } from "./state.ts";
 import { buildSchema, DEFAULT_KIND, type Schema } from "./schema.ts";
 import { ITEM_TYPES, TYPE_FOLDERS, type Item, type ItemType } from "./types.ts";
 import { validZone } from "./time.ts";
-import { decodeLink, isoTime, UserError } from "./util.ts";
+import { decodeLink, isoTime, slashed, UserError } from "./util.ts";
 import { writeViews } from "./views.ts";
 
 export interface LoadProblem {
@@ -97,7 +97,7 @@ export class Project {
   }
 
   relative(file: string): string {
-    return path.relative(this.root, file) || ".";
+    return slashed(path.relative(this.root, file)) || ".";
   }
 
   /** The folder that holds items of `type`. */

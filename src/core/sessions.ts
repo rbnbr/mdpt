@@ -8,7 +8,7 @@ import { getSection, setSection, splitFrontmatter, stringifyFrontmatter } from "
 import type { Project } from "./project.ts";
 import { appendState, readState, sharedRoot, STATE_DIR, statePath, writeState } from "./state.ts";
 import type { BoardPost, QueueEntry, Session } from "./types.ts";
-import { env, isoTime, now, parseDate, shortTime, UserError } from "./util.ts";
+import { env, isoTime, now, parseDate, shortTime, slashed, UserError } from "./util.ts";
 
 /*
  * Session files hold a main session's mission, next step, notes and the queue of owner messages. They
@@ -123,7 +123,7 @@ export function readSessions(project: Project, root = project.root): Session[] {
     .flatMap((name) => {
       const file = path.join(dir, name);
       try {
-        return [parseSession(readOwn(root, file)!, path.relative(root, file))];
+        return [parseSession(readOwn(root, file)!, slashed(path.relative(root, file)))];
       } catch {
         return [];
       }

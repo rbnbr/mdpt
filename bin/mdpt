@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-// Entry point of the mdpt CLI; Node runs the TypeScript sources directly.
+// Entry point of the mdpt CLI: a checkout runs the TypeScript sources, an installed package its
+// JavaScript bundle (Node does not strip types under node_modules; see scripts/build-cli.ts).
+import { existsSync } from "node:fs";
 import { enableCompileCache } from "node:module";
 enableCompileCache();
-await import("../src/cli/main.ts");
+const source = new URL("../src/cli/main.ts", import.meta.url);
+await import(existsSync(source) ? source.href : new URL("../dist/cli/mdpt.js", import.meta.url).href);

@@ -17,6 +17,14 @@ import { UserError } from "./util.ts";
 export const TOOL_ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 export const TOOL_VERSION = String(JSON.parse(readFileSync(path.join(TOOL_ROOT, "package.json"), "utf8")).version);
 
+/** Set only in the bundle of the npm package (scripts/build-cli.ts): the commit it was built from, "" when unknown. */
+declare const MDPT_BUILD: string | undefined;
+/** The commit an installed package was built from, with -dirty for uncommitted changes; undefined when mdpt runs from a checkout. */
+export const TOOL_BUILD = typeof MDPT_BUILD === "string" ? MDPT_BUILD : undefined;
+
+/** How to update this mdpt: npm for an installed package, Git for a checkout. */
+export const UPDATE_HINT = TOOL_BUILD === undefined ? `git -C ${TOOL_ROOT} pull, npm ci, npm run build` : "npm update -g mdpt";
+
 export const UNION_ATTRIBUTE = "work/observations/*.jsonl merge=union";
 /** The merge driver for generated views, named after the format rather than the tool. */
 export const VIEWS_DRIVER = "work-views";
@@ -43,7 +51,7 @@ export function formatState(project: Project): "current" | "older" | "newer" {
 }
 
 export function newerFormatMessage(project: Project): string {
-  return `${project.config.name} uses work/ format ${project.config.format}, but this mdpt (${TOOL_VERSION}) knows only up to ${FORMAT}. Update the tool: git -C ${TOOL_ROOT} pull`;
+  return `${project.config.name} uses work/ format ${project.config.format}, but this mdpt (${TOOL_VERSION}) knows only up to ${FORMAT}. Update the tool: ${UPDATE_HINT}`;
 }
 
 /**

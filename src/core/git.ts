@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { realpathSync } from "node:fs";
+import path from "node:path";
 import { UserError } from "./util.ts";
 
 export function git(cwd: string, args: string[]): string {
@@ -53,13 +55,25 @@ export function gitDir(root: string): string | undefined {
 
 /** The Git directory shared by all worktrees of a repository. */
 export function commonDir(root: string): string | undefined {
-  return locate(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  // Relative to `root` unless absolute; --path-format=absolute would need Git 2.31, and older Git echoes it as output.
+  const dir = locate(root, ["rev-parse", "--git-common-dir"]);
+  return dir === undefined ? undefined : path.resolve(root, dir);
 }
 
 /** True in a linked worktree (`git worktree add`), whose Git directory differs from the shared one. */
 export function isLinkedWorktree(root: string): boolean {
   const own = gitDir(root);
-  return own !== undefined && own !== commonDir(root);
+  const common = commonDir(root);
+  return own !== undefined && common !== undefined && real(own) !== real(common);
+}
+
+/** `file` with symlinks (and Windows short names) resolved: a checkout reached through a symlink is still the main one. */
+function real(file: string): string {
+  try {
+    return realpathSync.native(file);
+  } catch {
+    return path.resolve(file);
+  }
 }
 
 export function head(root: string): string | undefined {

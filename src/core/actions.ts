@@ -11,7 +11,7 @@ import { requiredAt, type KindDef, type RequiredBy, type SectionRule, type Verb 
 import { sectionKey } from "./sections.ts";
 import { currentSessionName } from "./sessions.ts";
 import { ITEM_TYPES, TERMINAL, type Item, type ItemType } from "./types.ts";
-import { isoTime, list, now, shortTime, unique, UserError, wholeNumber } from "./util.ts";
+import { isoTime, list, now, shortTime, slashed, unique, UserError, wholeNumber } from "./util.ts";
 
 export interface NewRef {
   path: string;
@@ -214,7 +214,7 @@ export function newItem(project: Project, kindName: string, title: string, optio
     extra: {},
     body: mergeBody(def, templateBody(def, values), options.body ?? ""),
     // The folder is known before the ID, so the Relevant files links are already right.
-    file: path.join(path.relative(project.root, project.folder(def.type)), "new.md"),
+    file: path.posix.join(slashed(path.relative(project.root, project.folder(def.type))), "new.md"),
   };
   if (refs.length)
     draft.body = setSection(

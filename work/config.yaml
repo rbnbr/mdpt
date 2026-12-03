@@ -29,12 +29,12 @@ wip:
   perSession: 2        # active items per main session; 0 or none: no limit
 
 # Script inventory for `mdpt tools` (purpose, references, near-duplicates).
-scripts: ["bin/**"]
+scripts: ["bin/**", "scripts/**"]
 
 # Living documents and the code they describe; `mdpt check` reports drift.
 docs:
   - path: docs/design.md
-    covers: ["src/**"]
+    covers: ["src/**", "scripts/**"]
   - path: docs/concepts.md
     covers: ["src/core/schema.ts", "src/core/types.ts", "guides/**"]
   - path: docs/security.md
@@ -63,9 +63,13 @@ checks:
     tier: quick
     paths: ["src/**", "tests/**", "guides/**", "docs/**", "*.md", "*.config.ts"]
     run: npm run -s format:check
+  - name: package
+    tier: quick
+    paths: ["package.json", "bin/**", "scripts/**", "tests/package/**", "vite.config.ts"]
+    run: npm run test:package
   - name: full
     tier: full
-    run: npm run typecheck && npm test && npm run test:browser && npm run -s format:check
+    run: npm run typecheck && npm test && npm run test:browser && npm run test:package && npm run -s format:check
 
 # Other projects for cross-references (key:itemid), `mdpt search --all` and the portfolio view.
 # With a url, references to that project's items become clickable links.

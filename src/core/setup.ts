@@ -8,7 +8,7 @@ import { gitRoot } from "./git.ts";
 import { migrate, setConfigLine } from "./migrations.ts";
 import { workWithoutConfig } from "./project.ts";
 import { ensureState } from "./state.ts";
-import { UserError } from "./util.ts";
+import { lf, slashed, UserError } from "./util.ts";
 
 function sameDir(a: string, b: string): boolean {
   try {
@@ -58,23 +58,23 @@ export function init(cwd: string, options: { name?: string; key?: string; missio
   };
   const name = options.name ?? path.basename(root);
   const key = options.key ?? name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  write(path.relative(root, configPath(root)), configTemplate(name, key, options.mission ?? ""));
-  write(path.join(WORK_DIR, "metrics.yaml"), "[]\n");
+  write(slashed(path.relative(root, configPath(root))), configTemplate(name, key, options.mission ?? ""));
+  write(`${WORK_DIR}/metrics.yaml`, "[]\n");
   // Session files are local (.mdpt/sessions, src/core/sessions.ts); work/ gets no sessions folder.
-  write(path.join(WORK_DIR, "observations", ".gitkeep"), "");
+  write(`${WORK_DIR}/observations/.gitkeep`, "");
   if (ensureState(root)) created.push(`${STATE_DIR}/.gitignore (local state: sessions, owner messages, lock; ignored by Git)`);
   // Migrating first: the managed files are written for the current format.
   const migrated = migrate(root);
   for (const flag of ["agents", "skills"] as const) {
     if (options[flag] !== true || loadConfig(root)[flag]) continue;
     setConfigLine(root, flag, agentKeyLine(flag, true));
-    created.push(`${path.relative(root, configPath(root))} (${flag}: true)`);
+    created.push(`${slashed(path.relative(root, configPath(root)))} (${flag}: true)`);
   }
   const config = loadConfig(root);
   // Tool-managed files are refreshed on every init, so rerunning it updates a project.
   const refresh = (relative: string, content: string) => {
     const file = path.join(root, relative);
-    if (existsSync(file) && readFileSync(file, "utf8") === content) return;
+    if (existsSync(file) && lf(readFileSync(file, "utf8")) === content) return;
     const existed = existsSync(file);
     writeAtomic(root, file, content);
     created.push(`${relative}${existed ? " (updated)" : ""}`);

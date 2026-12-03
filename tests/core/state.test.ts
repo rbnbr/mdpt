@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { isLinkedWorktree } from "../../src/core/git.ts";
 import { Project } from "../../src/core/project.ts";
 import { addToQueue, allSessions, loadSession, post, readBoard, readSessions, resolveQueue, startSession } from "../../src/core/sessions.ts";
 import { CLI, cli, commit, make, tempDir, tempProject } from "./helpers.ts";
@@ -57,6 +58,10 @@ describe("local state in .mdpt/", () => {
     const seen = allSessions(project).find((s) => s.name === "side");
     expect(seen?.mission).toBe("Side work");
     expect(realpathSync(seen!.worktree!)).toBe(realpathSync(linked));
+    // Only the linked worktree counts as one, also when the main checkout is reached through a symlink.
+    const alias = path.join(tempDir("mdpt-alias-"), "main");
+    symlinkSync(project.root, alias, "dir");
+    expect([linked, project.root, alias].map((root) => isLinkedWorktree(root))).toEqual([true, false, false]);
   });
 
   it("writes mdpt export into .mdpt/ by default", () => {

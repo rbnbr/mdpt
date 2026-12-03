@@ -286,10 +286,10 @@ function folderIndex(project: Project, type: ItemType, items: Item[]): string {
 /** The generated views by project-relative path. */
 function renderViews(project: Project): Map<string, string> {
   const items = project.items();
-  const views = new Map<string, string>([[path.join("work", "README.md"), roadmap(project, items)]]);
+  const views = new Map<string, string>([[path.posix.join("work", "README.md"), roadmap(project, items)]]);
   for (const type of ITEM_TYPES) {
     const own = items.filter((i) => i.type === type && path.dirname(path.join(project.root, i.file)) === project.folder(type));
-    if (own.length) views.set(path.join("work", TYPE_FOLDERS[type], "README.md"), folderIndex(project, type, own));
+    if (own.length) views.set(path.posix.join("work", TYPE_FOLDERS[type], "README.md"), folderIndex(project, type, own));
   }
   return views;
 }
@@ -305,7 +305,7 @@ function current(project: Project, file: string): string | undefined {
 
 function stale(project: Project, views: Map<string, string>): string[] {
   return ITEM_TYPES.map((type) => TYPE_FOLDERS[type])
-    .map((folder) => path.join("work", folder, "README.md"))
+    .map((folder) => path.posix.join("work", folder, "README.md"))
     .filter((file) => !views.has(file) && current(project, file)?.startsWith(MARK));
 }
 

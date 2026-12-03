@@ -56,7 +56,7 @@ coding agents alike.
 ## Project tracker (mdpt)
 
 Goals, issues, questions, ideas, rules, knowledge and KPIs of this repository live in `work/`
-and are managed with the `mdpt` CLI (`mdpt help`). If `mdpt` is not on the PATH, install it once per machine (Node 24, https://github.com/rbnbr/mdpt): clone the repository, run `npm ci` and put `bin/mdpt` on the PATH.
+and are managed with the `mdpt` CLI (`mdpt help`). If `mdpt` is not on the PATH, install it once per machine with `npm install -g mdpt` (Node 24 or newer; source: https://github.com/rbnbr/mdpt).
 
 - Main sessions: run `mdpt focus` at the start, after a compaction or restart, and before
   choosing the next step; follow `mdpt guide main`.

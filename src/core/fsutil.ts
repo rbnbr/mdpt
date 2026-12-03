@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { WORK_DIR } from "./config.ts";
-import { UserError } from "./util.ts";
+import { lf, slashed, UserError } from "./util.ts";
 
 const sleeper = new Int32Array(new SharedArrayBuffer(4));
 
@@ -136,10 +136,10 @@ export function symlinkOn(root: string, file: string): string | undefined {
  */
 export function guard(root: string, file: string): string {
   const relative = inside(root, file);
-  if (!relative || !writable(relative.split(path.sep).join("/")))
+  if (!relative || !writable(slashed(relative)))
     throw new Refused(`mdpt writes only in ${WORK_DIR}/, ${STATE_DIR}/ and the files mdpt init manages, not ${file}.`);
   const link = symlinkOn(root, file);
-  if (link) throw new Refused(`mdpt does not write through the symlink ${path.relative(root, link)}; replace it with a regular file or folder.`);
+  if (link) throw new Refused(`mdpt does not write through the symlink ${slashed(path.relative(root, link))}; replace it with a regular file or folder.`);
   return file;
 }
 
@@ -149,11 +149,12 @@ export function guard(root: string, file: string): string {
  */
 export function readOwn(root: string, file: string): string | undefined {
   const link = symlinkOn(root, file);
-  if (link) throw new Refused(`${path.relative(root, link)} is a symlink; mdpt reads and writes no file through one`);
+  if (link) throw new Refused(`${slashed(path.relative(root, link))} is a symlink; mdpt reads and writes no file through one`);
   const stat = lstatSync(file, { throwIfNoEntry: false });
   if (!stat) return undefined;
-  if (stat.size > MAX_READ_BYTES) throw new Refused(`${path.relative(root, file)} is larger than ${MAX_READ_BYTES / 1024 / 1024} MB; mdpt does not read it`);
-  return readFileSync(file, "utf8");
+  if (stat.size > MAX_READ_BYTES)
+    throw new Refused(`${slashed(path.relative(root, file))} is larger than ${MAX_READ_BYTES / 1024 / 1024} MB; mdpt does not read it`);
+  return lf(readFileSync(file, "utf8"));
 }
 
 /** The names in a folder of the project, none when the folder is missing or a symlink is on its way. */

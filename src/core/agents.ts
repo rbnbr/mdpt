@@ -9,6 +9,7 @@ import { Project } from "./project.ts";
 import { rulesInForce } from "./registry.ts";
 import { renderGuide } from "./render.ts";
 import { BUILTIN_SCHEMA, type Schema } from "./schema.ts";
+import { lf } from "./util.ts";
 
 const BEGIN = "<!-- work:begin (managed by `mdpt init`; edit outside these markers) -->";
 const END = "<!-- work:end -->";
@@ -46,7 +47,7 @@ function repositoryUrl(): string | undefined {
 
 function installLine(): string {
   const url = repositoryUrl();
-  return `If \`mdpt\` is not on the PATH, install it once per machine (Node 24${url ? `, ${url}` : ""}): clone the repository, run \`npm ci\` and put \`bin/mdpt\` on the PATH.`;
+  return `If \`mdpt\` is not on the PATH, install it once per machine with \`npm install -g mdpt\` (Node 24 or newer${url ? `; source: ${url}` : ""}).`;
 }
 
 export function agentsSection(root: string): string {
@@ -96,7 +97,7 @@ export function writeAgentsSection(root: string): "created" | "updated" | "uncha
     writeAtomic(root, file, `# Agent instructions\n\n${section}`);
     return "created";
   }
-  const current = readFileSync(file, "utf8");
+  const current = lf(readFileSync(file, "utf8"));
   const begin = current.search(BEGIN_LIKE);
   const end = END_LIKE.exec(current);
   const next =
@@ -112,7 +113,7 @@ export function writeAgentsSection(root: string): "created" | "updated" | "uncha
 export function agentsStatus(root: string): "missing" | "outdated" | "current" {
   const file = path.join(root, "AGENTS.md");
   if (!existsSync(file)) return "missing";
-  const text = readFileSync(file, "utf8");
+  const text = lf(readFileSync(file, "utf8"));
   if (!BEGIN_LIKE.test(text)) return "missing";
   const recorded = DIGEST.exec(text)?.[1];
   const lines = ruleLines(root);
@@ -180,7 +181,7 @@ export const SKILL_DIRS = [".agents", ".claude"];
 
 /** The path of a skill below the project root, for one client folder. */
 export function skillPath(client: string, name: string): string {
-  return path.join(client, "skills", name, "SKILL.md");
+  return path.posix.join(client, "skills", name, "SKILL.md");
 }
 
 /** Installed mdpt skills whose text differs from what `mdpt init` would write: the tool or the project's templates changed. */
@@ -190,7 +191,7 @@ export function outdatedSkills(root: string): string[] {
       const file = path.join(root, relative);
       if (!existsSync(file)) return false;
       const text = readFileSync(file, "utf8");
-      return isManagedSkill(text) && text !== content;
+      return isManagedSkill(text) && lf(text) !== content;
     }),
   );
 }

@@ -1,37 +1,42 @@
 {
   "name": "mdpt",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
+  "version": "0.1.1",
   "description": "A git-friendly Markdown project tracker: goals, issues, decisions, knowledge and KPIs as plain files in your repository, with a CLI, guides for coding agents and a read-only viewer.",
   "license": "Apache-2.0",
   "author": "Ruben Bauer",
+  "homepage": "https://github.com/rbnbr/mdpt",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rbnbr/mdpt.git"
   },
-  "homepage": "https://github.com/rbnbr/mdpt",
   "bugs": "https://github.com/rbnbr/mdpt/issues",
+  "type": "module",
   "engines": {
     "node": ">=24"
   },
   "bin": {
     "mdpt": "bin/mdpt"
   },
+  "files": [
+    "bin/mdpt",
+    "dist/",
+    "guides/",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
   "scripts": {
     "mdpt": "node src/cli/main.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-cli.ts",
+    "install:local": "node scripts/install-local.ts",
     "dev:web": "vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "vite build && playwright test",
-    "format": "prettier --write src tests guides docs README.md CHANGELOG.md SECURITY.md *.config.ts",
-    "format:check": "prettier --check src tests guides docs README.md CHANGELOG.md SECURITY.md *.config.ts"
-  },
-  "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "yaml": "^2.9.1"
+    "format": "prettier --write src tests scripts guides docs README.md CHANGELOG.md SECURITY.md *.config.ts",
+    "format:check": "prettier --check src tests scripts guides docs README.md CHANGELOG.md SECURITY.md *.config.ts",
+    "test:package": "vitest run --config vitest.package.config.ts",
+    "prepack": "npm run build",
+    "prepublishOnly": "node scripts/check-publish.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -39,9 +44,13 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "esbuild": "^0.28.2",
     "prettier": "^3.9.9",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
     "typescript": "^5.9.0",
     "vite": "^7.1.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }
