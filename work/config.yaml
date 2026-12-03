@@ -1,0 +1,89 @@
+# mdpt project configuration. Run `mdpt guide` for the workflow.
+format: 5            # layout version; `mdpt migrate` upgrades older projects
+name: "mdpt"
+key: mdpt            # short name for cross-project references (key:itemid)
+mission: >
+  A git-friendly Markdown project tracker: a CLI, agent guides and a read-only viewer over plain files in work/.
+timezone: local      # times in views and the viewer: local, or an IANA name such as Europe/Berlin
+
+# Agent integration that `mdpt init --agents` and `--skills` switch on; every rerun of init refreshes it.
+agents: true       # the mdpt section in AGENTS.md, and CLAUDE.md importing it when there is none
+skills: true       # the skills mdpt, mdpt-issue and mdpt-plan in .claude/skills and .agents/skills
+
+# Size budgets keep items and docs readable; `mdpt check` warns above them.
+budgets:
+  itemKB: 8            # item body
+  outcomeLines: 8      # Outcome section
+  docKB: 60            # living documents listed under docs
+  fileKB: 512          # files added under work/
+
+# Days without an update before `mdpt triage` flags an item.
+stale:
+  activeDays: 7
+  pausedDays: 14
+  openDays: 45
+  ideaDays: 14
+  proposedDays: 3      # open questions waiting for the owner
+
+wip:
+  perSession: 2        # active items per main session; 0 or none: no limit
+
+# Script inventory for `mdpt tools` (purpose, references, near-duplicates).
+scripts: ["bin/**"]
+
+# Living documents and the code they describe; `mdpt check` reports drift.
+docs:
+  - path: docs/design.md
+    covers: ["src/**"]
+  - path: docs/concepts.md
+    covers: ["src/core/schema.ts", "src/core/types.ts", "guides/**"]
+  - path: docs/security.md
+    covers: ["src/core/fsutil.ts", "src/core/state.ts", "src/core/checks.ts", "src/core/registry.ts", "src/core/setup.ts", "src/server/**"]
+  - path: README.md
+    covers: ["src/cli/**", "bin/**"]
+
+# Files searched by `mdpt search` besides items.
+search: ["README.md", "AGENTS.md", "docs/**/*.md", "guides/**/*.md"]
+
+# Which checks to run for which changed paths (`mdpt checks`).
+checks:
+  - name: typecheck
+    tier: quick
+    paths: ["src/**", "tests/**", "*.json", "*.config.ts"]
+    run: npx tsc --noEmit
+  - name: core
+    tier: quick
+    paths: ["src/core/**", "src/cli/**", "tests/core/**", "guides/**"]
+    run: npx vitest run tests/core
+  - name: viewer
+    tier: quick
+    paths: ["src/web/**", "src/server/**", "tests/browser/**", "vite.config.ts"]
+    run: npm run build && npx playwright test
+  - name: format
+    tier: quick
+    paths: ["src/**", "tests/**", "guides/**", "docs/**", "*.md", "*.config.ts"]
+    run: npm run -s format:check
+  - name: full
+    tier: full
+    run: npm run typecheck && npm test && npm run test:browser && npm run -s format:check
+
+# Other projects for cross-references (key:itemid), `mdpt search --all` and the portfolio view.
+# With a url, references to that project's items become clickable links.
+projects: {}
+#  app: ../MyApp
+#  app: { path: ../MyApp, url: "https://git.example/owner/myapp/src/branch/main" }
+
+# Templates: change the sections of a built-in kind or add kinds of your own (`mdpt template`).
+# templates:
+#  bug:
+#    sections:
+#      scope: { required: create }
+#      reproduction: { heading: Reproduction, description: "Exact steps and the observed output.", required: create, after: symptom }
+#  spike:
+#    like: task
+#    purpose: A time-boxed exploration.
+
+# Rules and knowledge shared by all your projects (`mdpt rules`). By default the commons
+# named in your user config (~/.config/mdpt/config.yaml, commons: PATH) is used, if any;
+# set a path to use another for this project, or none.
+# commons: none

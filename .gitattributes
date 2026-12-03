@@ -1,0 +1,3 @@
+work/observations/*.jsonl merge=union
+work/README.md linguist-generated=true merge=work-views
+work/*/README.md linguist-generated=true merge=work-views

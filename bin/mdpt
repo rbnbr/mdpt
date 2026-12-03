@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// Entry point of the mdpt CLI; Node runs the TypeScript sources directly.
+import { enableCompileCache } from "node:module";
+enableCompileCache();
+await import("../src/cli/main.ts");
