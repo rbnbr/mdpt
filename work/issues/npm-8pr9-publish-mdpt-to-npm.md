@@ -3,14 +3,16 @@ id: npm-8pr9
 type: issue
 kind: feature
 title: Publish mdpt to npm
-status: open
+status: done
 parent:
 depends: []
 related: []
 tags: []
 refs: [package.json, src/core/agents.ts, README.md, vite.config.ts]
 created: 2026-12-03T11:39:37Z
-updated: 2026-12-03T19:03:20Z
+updated: 2026-12-03T19:20:45Z
+closed: 2026-12-03T19:20:45Z
+verified: yes
 ---
 
 <!-- work:section goal -->
@@ -38,10 +40,14 @@ Bundle the CLI into dist/cli/mdpt.js with esbuild (already installed through vit
 
 <!-- work:section acceptance -->
 ## Acceptance
-- [ ] npm pack contains only the build, guides, package.json, README, LICENSE, NOTICE and THIRD_PARTY_NOTICES
-- [ ] A test installs the packed tarball into a scratch project and runs mdpt version, init, focus and serve
-- [ ] README and the AGENTS.md install line name npm install -g @rbnbr/mdpt; cloning stays documented for contributors
-- [ ] 0.1.2 published to npm by the maintainer
+- [x] npm pack contains only the build, guides, package.json, README, LICENSE, NOTICE and THIRD_PARTY_NOTICES
+- [x] A test installs the packed tarball into a scratch project and runs mdpt version, init, focus and serve
+- [x] README and the AGENTS.md install line name npm install -g @rbnbr/mdpt; cloning stays documented for contributors
+- [x] 0.1.2 published to npm by the maintainer
+
+<!-- work:section outcome -->
+## Outcome
+@rbnbr/mdpt 0.1.2 is on npm (published by the maintainer 2026-12-03 from v0.1.2, 64798e9): npm view shows 19 files, bin mdpt; a clean install into a scratch prefix runs mdpt version (0.1.2, package 64798e9), init --agents --skills (AGENTS.md names npm install -g @rbnbr/mdpt) and focus. The unscoped name mdpt was refused by npm (E403, too similar to existing packages).
 
 <!-- work:section log -->
 ## Log

@@ -3,14 +3,16 @@
 
 A git-friendly Markdown project tracker: a CLI, agent guides and a read-only viewer over plain files in work/.
 
-**Work:** 0 active · 1 open · 0 paused · 0 blocked · 0 done
+**Work:** 0 active · 0 open · 0 paused · 0 blocked · 1 done
 
 **Browse:** [issues](issues/) 1
 
 ## Open work
 
-### Not under an open goal
+Nothing open.
 
-|  | Issue | Kind | Criteria met |
+## Recently closed
+
+| Closed |  | Item | Outcome |
 | --- | --- | --- | --- |
-| ☐ | [npm-8pr9](issues/npm-8pr9-publish-mdpt-to-npm.md) Publish mdpt to npm | feature | 0/4 |
+| 2026-12-03 20:20 | ✔ | [npm-8pr9](issues/npm-8pr9-publish-mdpt-to-npm.md) Publish mdpt to npm | @rbnbr/mdpt 0.1.2 is on npm (published by the maintainer 2026-12-03 from v0.1.2, 64798e9): npm view shows 19 files, bin mdpt; a clean install into a scratch pr… |
